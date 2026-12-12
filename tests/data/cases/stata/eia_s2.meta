@@ -1,0 +1,19 @@
+rc	0
+N	491
+N_g	1
+T	491
+header	3
+nonnumeric	0
+duplicates	0
+first	15jan1986
+last	15nov2026
+freq	daily
+layout	long
+varlist	cushingokwtispotpricefobdollarsp
+timevar	date
+panelvar	
+keep	
+encoding	
+delimiter	
+var	date	long	
+var	cushingokwtispotpricefobdollarsp	double	Cushing, OK WTI Spot Price FOB (Dollars per Barrel)

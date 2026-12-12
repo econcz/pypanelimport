@@ -1,0 +1,27 @@
+rc	0
+N	174
+N_g	3
+T	58
+header	1
+nonnumeric	0
+duplicates	0
+first	2022m1
+last	2026m10
+freq	monthly
+layout	long
+varlist	obs_value
+timevar	month
+panelvar	unit
+keep	dataflow lastupdate freq s_adj age unit_2 sex
+encoding	utf-8
+delimiter	,
+var	unit	str2	geo
+var	dataflow	str19	DATAFLOW
+var	lastupdate	str17	LAST UPDATE
+var	freq	str1	freq
+var	s_adj	str2	s_adj
+var	age	str5	age
+var	unit_2	str6	unit
+var	sex	str1	sex
+var	month	int	
+var	obs_value	double	OBS_VALUE

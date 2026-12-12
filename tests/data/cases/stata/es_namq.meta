@@ -1,0 +1,24 @@
+rc	0
+N	69
+N_g	3
+T	23
+header	1
+nonnumeric	0
+duplicates	0
+first	2021q1
+last	2026q3
+freq	quarterly
+layout	wide
+varlist	value
+timevar	quarter
+panelvar	unit
+keep	freq unit_2 s_adj na_item
+encoding	utf-8
+delimiter	tab
+var	unit	str2	geo
+var	freq	str1	freq
+var	unit_2	str11	unit
+var	s_adj	str3	s_adj
+var	na_item	str4	na_item
+var	quarter	int	
+var	value	double	

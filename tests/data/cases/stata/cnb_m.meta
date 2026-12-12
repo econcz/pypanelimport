@@ -1,0 +1,49 @@
+rc	0
+N	12
+N_g	1
+T	12
+header	1
+nonnumeric	0
+duplicates	240
+first	2024m1
+last	2024m12
+freq	monthly
+layout	long
+varlist	aud bgn brl cad chf cny dkk eur gbp hkd huf idr ils inr isk jpy krw mxn myr nok nzd php pln ron sek sgd thb try usd xdr zar
+timevar	month
+panelvar	
+keep	
+encoding	utf-8
+delimiter	|
+var	month	int	
+var	aud	double	1 AUD
+var	bgn	double	1 BGN
+var	brl	double	1 BRL
+var	cad	double	1 CAD
+var	chf	double	1 CHF
+var	cny	double	1 CNY
+var	dkk	double	1 DKK
+var	eur	double	1 EUR
+var	gbp	double	1 GBP
+var	hkd	double	1 HKD
+var	huf	double	100 HUF
+var	idr	double	1000 IDR
+var	ils	double	1 ILS
+var	inr	double	100 INR
+var	isk	double	100 ISK
+var	jpy	double	100 JPY
+var	krw	double	100 KRW
+var	mxn	double	1 MXN
+var	myr	double	1 MYR
+var	nok	double	1 NOK
+var	nzd	double	1 NZD
+var	php	double	100 PHP
+var	pln	double	1 PLN
+var	ron	double	1 RON
+var	sek	double	1 SEK
+var	sgd	double	1 SGD
+var	thb	double	100 THB
+var	try	double	100 TRY
+var	usd	double	1 USD
+var	xdr	double	1 XDR
+var	zar	double	1 ZAR

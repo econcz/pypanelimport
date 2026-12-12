@@ -1,0 +1,19 @@
+rc	0
+N	3
+N_g	1
+T	3
+header	1
+nonnumeric	0
+duplicates	0
+first	2020w1
+last	2020w3
+freq	weekly
+layout	long
+varlist	value
+timevar	week
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	week	int	
+var	value	double	value

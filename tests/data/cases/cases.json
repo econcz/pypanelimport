@@ -1,0 +1,637 @@
+[
+ {
+  "id": "weo_full",
+  "type": "delimited",
+  "file": "syn/WEOfull.xls",
+  "stata": "series(weosubjectcode) labels(subjectdescriptor units) keep(country)",
+  "options": {
+   "series": "weosubjectcode",
+   "labels": [
+    "subjectdescriptor",
+    "units"
+   ],
+   "keep": "country"
+  }
+ },
+ {
+  "id": "weo_xlsx",
+  "type": "excel",
+  "file": "syn/WEO_Data 2022-06-30 19_21_06.xlsx",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "weo_xlsx_s",
+  "type": "excel",
+  "file": "syn/WEO_Data 2022-06-30 19_21_06.xlsx",
+  "stata": "series(subjectdescriptor) panel(country)",
+  "options": {
+   "series": "subjectdescriptor",
+   "panel": "country"
+  }
+ },
+ {
+  "id": "weo_long",
+  "type": "excel",
+  "file": "syn/IMF_WEO_DATA.xlsx",
+  "stata": "sheet(DATA)",
+  "options": {
+   "sheet": "DATA"
+  }
+ },
+ {
+  "id": "fred_q",
+  "type": "delimited",
+  "file": "fred/z/quarterly.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "fred_m",
+  "type": "delimited",
+  "file": "fred/z/monthly.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "fred_m_y",
+  "type": "delimited",
+  "file": "fred/z/monthly.csv",
+  "stata": "tfreq(Y)",
+  "options": {
+   "tfrequency": "Y"
+  }
+ },
+ {
+  "id": "fred_m_ya",
+  "type": "delimited",
+  "file": "fred/z/monthly.csv",
+  "stata": "tfreq(Y) aggregate(mean)",
+  "options": {
+   "tfrequency": "Y",
+   "aggregate": "mean"
+  }
+ },
+ {
+  "id": "fred_m_bad",
+  "type": "delimited",
+  "file": "fred/z/monthly.csv",
+  "stata": "tfreq(Y) aggregate(median)",
+  "options": {
+   "tfrequency": "Y",
+   "aggregate": "median"
+  }
+ },
+ {
+  "id": "fred_xlsx",
+  "type": "excel",
+  "file": "fred/cpi.xls",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "es_tsv_raw",
+  "type": "delimited",
+  "file": "es/gdp.tsv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "es_sdmx",
+  "type": "delimited",
+  "file": "es/une.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "es_sdmx_p",
+  "type": "delimited",
+  "file": "es/une.csv",
+  "stata": "panel(geo) keep(unit s_adj)",
+  "options": {
+   "panel": "geo",
+   "keep": [
+    "unit",
+    "s_adj"
+   ]
+  }
+ },
+ {
+  "id": "oecd",
+  "type": "delimited",
+  "file": "oecd/cpi.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "oecd_p",
+  "type": "delimited",
+  "file": "oecd/cpi.csv",
+  "stata": "panel(ref_area transformation) timevar(time_period)",
+  "options": {
+   "panel": [
+    "ref_area",
+    "transformation"
+   ],
+   "timevar": "time_period"
+  }
+ },
+ {
+  "id": "ecb",
+  "type": "delimited",
+  "file": "ecb/eur.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "ecb_p",
+  "type": "delimited",
+  "file": "ecb/eur.csv",
+  "stata": "panel(currency) timevar(time_period)",
+  "options": {
+   "panel": "currency",
+   "timevar": "time_period"
+  }
+ },
+ {
+  "id": "syn_semi_dp",
+  "type": "delimited",
+  "file": "syn/semi.csv",
+  "stata": "dpcomma",
+  "options": {
+   "dpcomma": true
+  }
+ },
+ {
+  "id": "syn_pos_q",
+  "type": "delimited",
+  "file": "syn/pos4.csv",
+  "stata": "tfreq(Q)",
+  "options": {
+   "tfrequency": "Q"
+  }
+ },
+ {
+  "id": "syn_dta",
+  "type": "dta",
+  "file": "syn/r.dta",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_x1",
+  "type": "excel",
+  "file": "syn/x1.xlsx",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_x1_str",
+  "type": "excel",
+  "file": "syn/x1.xlsx",
+  "stata": "tstring",
+  "options": {
+   "tstring": true
+  }
+ },
+ {
+  "id": "boe",
+  "type": "delimited",
+  "file": "boe/bank.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "boe_m",
+  "type": "delimited",
+  "file": "boe/bank.csv",
+  "stata": "tfreq(M) aggregate(mean)",
+  "options": {
+   "tfrequency": "M",
+   "aggregate": "mean"
+  }
+ },
+ {
+  "id": "cnb",
+  "type": "delimited",
+  "file": "cnb/rok.txt",
+  "stata": "dpcomma",
+  "options": {
+   "dpcomma": true
+  }
+ },
+ {
+  "id": "cnb_auto",
+  "type": "delimited",
+  "file": "cnb/rok.txt",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "cnb_m",
+  "type": "delimited",
+  "file": "cnb/rok.txt",
+  "stata": "dpcomma tfreq(M) aggregate(last)",
+  "options": {
+   "dpcomma": true,
+   "tfrequency": "M",
+   "aggregate": "last"
+  }
+ },
+ {
+  "id": "eia",
+  "type": "excel",
+  "file": "eia/wti.xls",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "eia_s2",
+  "type": "excel",
+  "file": "eia/wti.xls",
+  "stata": "sheet(\"Data 1\")",
+  "options": {
+   "sheet": "Data 1"
+  }
+ },
+ {
+  "id": "es_hicp",
+  "type": "delimited",
+  "file": "esapi/hicp.tsv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "es_namq",
+  "type": "delimited",
+  "file": "esapi2/namq.tsv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "es_nama",
+  "type": "delimited",
+  "file": "esapi3/nama.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "fed",
+  "type": "delimited",
+  "file": "fed/h15.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "ons",
+  "type": "delimited",
+  "file": "ons/d7g7.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "ons_q",
+  "type": "delimited",
+  "file": "ons/d7g7.csv",
+  "stata": "tfreq(Q)",
+  "options": {
+   "tfrequency": "Q"
+  }
+ },
+ {
+  "id": "ons_m",
+  "type": "delimited",
+  "file": "ons/d7g7.csv",
+  "stata": "tfreq(M)",
+  "options": {
+   "tfrequency": "M"
+  }
+ },
+ {
+  "id": "wb2",
+  "type": "delimited",
+  "file": "wb2/z/API_Download_DS2_EN_csv_v2_366076.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "wb2_s",
+  "type": "delimited",
+  "file": "wb2/z/API_Download_DS2_EN_csv_v2_366076.csv",
+  "stata": "panel(countrycode) series(indicatorcode) labels(indicatorname)",
+  "options": {
+   "panel": "countrycode",
+   "series": "indicatorcode",
+   "labels": "indicatorname"
+  }
+ },
+ {
+  "id": "wb3",
+  "type": "excel",
+  "file": "wb3/api.xls",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "imf_xml",
+  "type": "delimited",
+  "file": "imf/ifs.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_latin1_dp",
+  "type": "delimited",
+  "file": "syn2/latin1.csv",
+  "stata": "dpcomma",
+  "options": {
+   "dpcomma": true
+  }
+ },
+ {
+  "id": "e_allmiss_ne",
+  "type": "delimited",
+  "file": "syn2/allmiss.csv",
+  "stata": "noempty",
+  "options": {
+   "noempty": true
+  }
+ },
+ {
+  "id": "x_dates",
+  "type": "excel",
+  "file": "syn2/dates.xlsx",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "x_dates_s2",
+  "type": "excel",
+  "file": "syn2/dates.xlsx",
+  "stata": "sheet(S2)",
+  "options": {
+   "sheet": "S2"
+  }
+ },
+ {
+  "id": "x_numhdr",
+  "type": "excel",
+  "file": "syn2/dates.xlsx",
+  "stata": "cellrange(A3:D5)",
+  "options": {
+   "cellrange": "A3:D5"
+  }
+ },
+ {
+  "id": "syn_dhead",
+  "type": "delimited",
+  "file": "syn/dhead.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_dhead1",
+  "type": "delimited",
+  "file": "syn/dhead1.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_fisc",
+  "type": "delimited",
+  "file": "syn/fisc.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_long",
+  "type": "delimited",
+  "file": "syn/long.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_merged",
+  "type": "delimited",
+  "file": "syn/merged.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_mon",
+  "type": "delimited",
+  "file": "syn/mon.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_pos",
+  "type": "delimited",
+  "file": "syn/pos.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_pos4",
+  "type": "delimited",
+  "file": "syn/pos4.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_r",
+  "type": "delimited",
+  "file": "syn/r.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_rag",
+  "type": "delimited",
+  "file": "syn/rag.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_rx",
+  "type": "delimited",
+  "file": "syn/rx.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_semi",
+  "type": "delimited",
+  "file": "syn/semi.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "syn_two",
+  "type": "delimited",
+  "file": "syn/two.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_allmiss",
+  "type": "delimited",
+  "file": "syn2/allmiss.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_bom8",
+  "type": "delimited",
+  "file": "syn2/bom8.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_crlf",
+  "type": "delimited",
+  "file": "syn2/crlf.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_czmon",
+  "type": "delimited",
+  "file": "syn2/czmon.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_dupcols",
+  "type": "delimited",
+  "file": "syn2/dupcols.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_empty",
+  "type": "delimited",
+  "file": "syn2/empty.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_hdronly",
+  "type": "delimited",
+  "file": "syn2/hdronly.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_latin1",
+  "type": "delimited",
+  "file": "syn2/latin1.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_monnames",
+  "type": "delimited",
+  "file": "syn2/monnames.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_multi",
+  "type": "delimited",
+  "file": "syn2/multi.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_nbsp",
+  "type": "delimited",
+  "file": "syn2/nbsp.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_negpct",
+  "type": "delimited",
+  "file": "syn2/negpct.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_onecol",
+  "type": "delimited",
+  "file": "syn2/onecol.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_qnl",
+  "type": "delimited",
+  "file": "syn2/qnl.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_strnum",
+  "type": "delimited",
+  "file": "syn2/strnum.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_totals",
+  "type": "delimited",
+  "file": "syn2/totals.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_trailing",
+  "type": "delimited",
+  "file": "syn2/trailing.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_unicode",
+  "type": "delimited",
+  "file": "syn2/unicode.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_utf16be",
+  "type": "delimited",
+  "file": "syn2/utf16be.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_utf16be_nobom_txt",
+  "type": "delimited",
+  "file": "syn2/utf16be_nobom.txt",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_weekly",
+  "type": "delimited",
+  "file": "syn2/weekly.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_wide",
+  "type": "delimited",
+  "file": "syn2/wide.csv",
+  "stata": "",
+  "options": {}
+ },
+ {
+  "id": "e_yeardec",
+  "type": "delimited",
+  "file": "syn2/yeardec.csv",
+  "stata": "",
+  "options": {}
+ }
+]

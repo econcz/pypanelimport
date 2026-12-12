@@ -1,0 +1,10 @@
+unit,year,value
+"Austria","2010","1.5"
+"Austria","2011","2"
+"Austria","2012",""
+"Belgium","2010","3"
+"Belgium","2011","4"
+"Belgium","2012","5"
+"Czech Republic","2010","6"
+"Czech Republic","2011","7"
+"Czech Republic","2012","8"

@@ -1,0 +1,20 @@
+rc	0
+N	48
+N_g	1
+T	48
+header	1
+nonnumeric	0
+duplicates	950
+first	2023m1
+last	2026m12
+freq	monthly
+layout	long
+varlist	iudbedr xudluss
+timevar	month
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	month	int	
+var	iudbedr	double	IUDBEDR
+var	xudluss	double	XUDLUSS

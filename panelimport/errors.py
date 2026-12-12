@@ -1,0 +1,38 @@
+class PanelImportError(Exception):
+    """
+    Exception class for panelimport-related errors.
+
+    Represents the failures of the import of a table as a panel, with the
+    message and the return code of Stata's ``xtimportu`` (e.g. 459 when no
+    time periods are found, 2000 when there are no data, 198 for invalid
+    options, 111 for a column that is not found and 610 for an HTML or XML
+    file).
+
+    Parameters
+    ----------
+    message : str, optional
+        Description of the error. Defaults to a generic message.
+
+    code : int or str, optional
+        Optional error code or identifier for downstream handling (Stata's
+        return code).
+
+    Usage
+    -----
+    raise PanelImportError("no data found", code=2000)
+    """
+    def __init__(self, message: str              = "An error occurred in "
+                                                   "panelimport",
+                 code:          int | str | None = None):
+        self.message = message
+        self.code    = code
+        full_message = f"{message} (Code: {code})" if code is not None         \
+                                                   else message
+        super().__init__(full_message)
+
+    def __str__(self) -> str:
+        return self.message if self.code is None                               \
+                            else f"{self.message} [Code: {self.code}]"
+
+    def as_dict(self) -> dict:
+        return {"error": self.message, "code": self.code}

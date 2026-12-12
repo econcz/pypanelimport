@@ -1,0 +1,43 @@
+rc	0
+N	51
+N_g	2
+T	27
+header	1
+nonnumeric	0
+duplicates	0
+first	2020q1
+last	2026q3
+freq	quarterly
+layout	long
+varlist	obs_value
+timevar	quarter
+panelvar	unit
+keep	structure structure_id structure_name action referencearea freq frequencyofobservation methodology methodology_2 measure measure_2 unit_measure unitofmeasure expenditure expenditure_2 adjustment adjustment_2 transformation transformation_2 obs_status observationstatus decimals decimals_2
+encoding	utf-8
+delimiter	,
+var	unit	str3	REF_AREA
+var	structure	str8	STRUCTURE
+var	structure_id	str42	STRUCTURE_ID
+var	structure_name	str49	STRUCTURE_NAME
+var	action	str1	ACTION
+var	referencearea	str7	Reference area
+var	freq	str1	FREQ
+var	frequencyofobservation	str9	Frequency of observation
+var	methodology	str1	METHODOLOGY
+var	methodology_2	str8	Methodology
+var	measure	str3	MEASURE
+var	measure_2	str20	Measure
+var	unit_measure	str2	UNIT_MEASURE
+var	unitofmeasure	str17	Unit of measure
+var	expenditure	str2	EXPENDITURE
+var	expenditure_2	str5	Expenditure
+var	adjustment	str1	ADJUSTMENT
+var	adjustment_2	str49	Adjustment
+var	transformation	str2	TRANSFORMATION
+var	transformation_2	str24	Transformation
+var	obs_status	str1	OBS_STATUS
+var	observationstatus	str12	Observation status
+var	decimals	double	DECIMALS
+var	decimals_2	str3	Decimals
+var	quarter	int	
+var	obs_value	double	OBS_VALUE

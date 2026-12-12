@@ -1,0 +1,19 @@
+rc	0
+N	79
+N_g	1
+T	79
+header	1
+nonnumeric	0
+duplicates	868
+first	1948
+last	2026
+freq	yearly
+layout	long
+varlist	unrate
+timevar	year
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	year	int	
+var	unrate	double	UNRATE

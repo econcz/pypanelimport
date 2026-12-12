@@ -1,0 +1,22 @@
+rc	0
+N	8
+N_g	2
+T	4
+header	1
+nonnumeric	0
+duplicates	0
+first	2019
+last	2022
+freq	yearly
+layout	wide
+varlist	ngdp_rpch ppppc
+timevar	year
+panelvar	unit
+keep	country
+encoding	utf-16le
+delimiter	tab
+var	unit	double	WEO Country Code
+var	country	str15	Country
+var	year	int	
+var	ngdp_rpch	double	Gross domestic product, constant prices; Percent change
+var	ppppc	double	Gross domestic product per capita, current prices; Purchasing power parity; inte

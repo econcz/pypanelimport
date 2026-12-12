@@ -1,0 +1,23 @@
+rc	0
+N	204
+N_g	4
+T	51
+header	1
+nonnumeric	0
+duplicates	0
+first	1975
+last	2025
+freq	yearly
+layout	wide
+varlist	value
+timevar	year
+panelvar	unit
+keep	freq unit_2 na_item
+encoding	utf-8
+delimiter	tab
+var	unit	str2	geo
+var	freq	str1	freq
+var	unit_2	str7	unit
+var	na_item	str4	na_item
+var	year	int	
+var	value	double	

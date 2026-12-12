@@ -1,0 +1,19 @@
+rc	0
+N	319
+N_g	1
+T	319
+header	1
+nonnumeric	0
+duplicates	0
+first	1947q1
+last	2026q3
+freq	quarterly
+layout	long
+varlist	gdp
+timevar	quarter
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	quarter	int	
+var	gdp	double	GDP

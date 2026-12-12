@@ -1,0 +1,22 @@
+rc	0
+N	198
+N_g	3
+T	66
+header	4
+nonnumeric	0
+duplicates	0
+first	1960
+last	2025
+freq	yearly
+layout	wide
+varlist	value
+timevar	year
+panelvar	unit
+keep	indicatorname indicatorcode
+encoding	
+delimiter	
+var	unit	str15	Country Name
+var	indicatorname	str37	Indicator Name
+var	indicatorcode	str14	Indicator Code
+var	year	int	
+var	value	double	

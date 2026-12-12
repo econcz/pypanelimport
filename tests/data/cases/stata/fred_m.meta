@@ -1,0 +1,19 @@
+rc	0
+N	947
+N_g	1
+T	947
+header	1
+nonnumeric	0
+duplicates	0
+first	1948m1
+last	2026m11
+freq	monthly
+layout	long
+varlist	unrate
+timevar	month
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	month	int	
+var	unrate	double	UNRATE

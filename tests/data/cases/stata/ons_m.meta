@@ -1,0 +1,19 @@
+rc	0
+N	454
+N_g	1
+T	454
+header	196
+nonnumeric	0
+duplicates	0
+first	1989m1
+last	2026m10
+freq	monthly
+layout	long
+varlist	v2
+timevar	month
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	month	int	
+var	v2	double	3.1

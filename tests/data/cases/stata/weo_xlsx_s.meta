@@ -1,0 +1,28 @@
+rc	0
+N	10
+N_g	1
+T	10
+header	2
+nonnumeric	0
+duplicates	0
+first	1990
+last	1999
+freq	yearly
+layout	wide
+varlist	currentaccountbalance generalgovernmentgrossdebt generalgovernmentnetlendingborro grossdomesticproductbasedonpurch grossdomesticproductpercapitacur grossdomesticproductconstantpric grossdomesticproductdeflator inflationaverageconsumerprices unemploymentrate
+timevar	year
+panelvar	unit
+keep	
+encoding	
+delimiter	
+var	unit	str6	Country
+var	year	int	
+var	currentaccountbalance	double	
+var	generalgovernmentgrossdebt	double	
+var	generalgovernmentnetlendingborro	double	
+var	grossdomesticproductbasedonpurch	double	
+var	grossdomesticproductpercapitacur	double	
+var	grossdomesticproductconstantpric	double	
+var	grossdomesticproductdeflator	double	
+var	inflationaverageconsumerprices	double	
+var	unemploymentrate	double	

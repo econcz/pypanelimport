@@ -1,0 +1,20 @@
+rc	0
+N	3
+N_g	1
+T	3
+header	1
+nonnumeric	0
+duplicates	0
+first	1999
+last	2001
+freq	yearly
+layout	wide
+varlist	value
+timevar	year
+panelvar	unit
+keep	
+encoding	utf-8
+delimiter	,
+var	unit	str1	country
+var	year	int	
+var	value	double	

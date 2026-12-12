@@ -1,0 +1,25 @@
+rc	0
+N	36
+N_g	1
+T	36
+header	1
+nonnumeric	0
+duplicates	0
+first	1991
+last	2026
+freq	yearly
+layout	long
+varlist	ypc g u pi_cpi gd ca
+timevar	year
+panelvar	unit
+keep	
+encoding	
+delimiter	
+var	unit	str3	iso3
+var	year	int	
+var	ypc	double	Ypc
+var	g	double	g
+var	u	double	u
+var	pi_cpi	double	pi_cpi
+var	gd	double	gd
+var	ca	double	ca

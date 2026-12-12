@@ -1,0 +1,36 @@
+rc	0
+N	94
+N_g	2
+T	47
+header	1
+nonnumeric	0
+duplicates	0
+first	2023m1
+last	2026m11
+freq	monthly
+layout	long
+varlist	obs_value
+timevar	month
+panelvar	unit
+keep	key freq currency_denom exr_type exr_suffix obs_status obs_conf time_format collection unit_index_base decimals source_agency title title_compl unit_2 unit_mult
+encoding	utf-8
+delimiter	,
+var	unit	str3	CURRENCY
+var	key	str20	KEY
+var	freq	str1	FREQ
+var	currency_denom	str3	CURRENCY_DENOM
+var	exr_type	str4	EXR_TYPE
+var	exr_suffix	str1	EXR_SUFFIX
+var	obs_status	str1	OBS_STATUS
+var	obs_conf	str1	OBS_CONF
+var	time_format	str3	TIME_FORMAT
+var	collection	str1	COLLECTION
+var	unit_index_base	str8	UNIT_INDEX_BASE
+var	decimals	double	DECIMALS
+var	source_agency	str3	SOURCE_AGENCY
+var	title	str45	TITLE
+var	title_compl	str64	TITLE_COMPL
+var	unit_2	str3	UNIT
+var	unit_mult	double	UNIT_MULT
+var	month	int	
+var	obs_value	double	OBS_VALUE

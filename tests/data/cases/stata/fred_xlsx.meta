@@ -1,0 +1,19 @@
+rc	0
+N	959
+N_g	1
+T	959
+header	1
+nonnumeric	0
+duplicates	0
+first	1947m1
+last	2026m11
+freq	monthly
+layout	long
+varlist	cpiaucsl
+timevar	month
+panelvar	
+keep	
+encoding	
+delimiter	
+var	month	int	
+var	cpiaucsl	double	CPIAUCSL

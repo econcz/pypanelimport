@@ -1,0 +1,20 @@
+rc	0
+N	9
+N_g	3
+T	3
+header	4
+nonnumeric	0
+duplicates	0
+first	2010
+last	2012
+freq	yearly
+layout	wide
+varlist	value
+timevar	year
+panelvar	unit
+keep	
+encoding	
+delimiter	
+var	unit	str14	Economy
+var	year	str4	
+var	value	double	

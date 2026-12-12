@@ -1,0 +1,23 @@
+rc	0
+N	108
+N_g	3
+T	36
+header	1
+nonnumeric	0
+duplicates	0
+first	2023m1
+last	2025m12
+freq	monthly
+layout	wide
+varlist	value
+timevar	month
+panelvar	unit
+keep	freq unit_2 coicop
+encoding	utf-8
+delimiter	tab
+var	unit	str2	geo
+var	freq	str1	freq
+var	unit_2	str5	unit
+var	coicop	str4	coicop
+var	month	int	
+var	value	double	

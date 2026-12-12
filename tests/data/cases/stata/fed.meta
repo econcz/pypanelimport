@@ -1,0 +1,29 @@
+rc	0
+N	30
+N_g	1
+T	30
+header	6
+nonnumeric	0
+duplicates	0
+first	29oct2026
+last	09dec2026
+freq	daily
+layout	long
+varlist	riflgfcm01_nb riflgfcm03_nb riflgfcm06_nb riflgfcy01_nb riflgfcy02_nb riflgfcy03_nb riflgfcy05_nb riflgfcy07_nb riflgfcy10_nb riflgfcy20_nb riflgfcy30_nb
+timevar	date
+panelvar	
+keep	
+encoding	utf-8
+delimiter	,
+var	date	long	
+var	riflgfcm01_nb	double	RIFLGFCM01_N.B
+var	riflgfcm03_nb	double	RIFLGFCM03_N.B
+var	riflgfcm06_nb	double	RIFLGFCM06_N.B
+var	riflgfcy01_nb	double	RIFLGFCY01_N.B
+var	riflgfcy02_nb	double	RIFLGFCY02_N.B
+var	riflgfcy03_nb	double	RIFLGFCY03_N.B
+var	riflgfcy05_nb	double	RIFLGFCY05_N.B
+var	riflgfcy07_nb	double	RIFLGFCY07_N.B
+var	riflgfcy10_nb	double	RIFLGFCY10_N.B
+var	riflgfcy20_nb	double	RIFLGFCY20_N.B
+var	riflgfcy30_nb	double	RIFLGFCY30_N.B

@@ -1,0 +1,55 @@
+[project]
+name = "pypanelimport"
+version = "2.0.0"
+description = "Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files (rpanelimport and Stata's xtimportu)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "The Economist", email = "29724411+econcz@users.noreply.github.com" }
+]
+keywords = [
+  "time-series",
+  "panel-data",
+  "import",
+  "excel",
+  "csv",
+  "imf-weo",
+  "eurostat",
+  "sdmx"
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Office/Business :: Financial :: Spreadsheet"
+]
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "openpyxl>=3.1",
+  "xlrd>=2.0"
+]
+
+[project.urls]
+Homepage = "https://github.com/econcz/pypanelimport"
+"Bug Tracker" = "https://github.com/econcz/pypanelimport/issues"
+Changelog = "https://github.com/econcz/pypanelimport/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["panelimport"]
+
+[tool.setuptools.data-files]
+"share/doc/pypanelimport" = ["CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["panelimport", "tests"]
+addopts = "--doctest-modules"
