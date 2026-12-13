@@ -13,7 +13,7 @@ from .periods import (MISS, utrim, strtoreal, freq_code, fname, fadj, perv, days
 from .readers import (kind, detect_encoding, detect_delimiter, read_delimited,
                       delimiter_chars, Workbook, read_dta)
 
-# panelimport() is the Python port of Stata's xtimportu 2.0.3: the file is
+# panelimport() is the Python port of Stata's xtimportu 2.0.4: the file is
 # read as a grid of strings; the header with the time periods (or the time
 # column of a long table), the identifiers, the data rows and the values
 # are found in it, and the panel of units, a time variable and one or more
@@ -401,19 +401,30 @@ def _main(G0, vn0, hdr, o, say):
                     best, h, two, Ph = ndist(P2), r, True, P2
     lc, tcol = 0, None
     nl = min(R, 500)
+    named = None
     if o.timevar:
-        hd  = [""] * C
+        if o.series:
+            raise _err("series() requires a wide table", 198)
+        hd = [""] * C
         tvn = _name(" ".join(o.timevar), "-")
-        for row in G:
+        # Last matching heading before the first observation, across columns.
+        for r, row in enumerate(G):
+            if sum(cell != "" for cell in row) < 2:
+                continue
+            if any(p[1] is not None for p in perv(row, mask, 365)):
+                break
             for j, cell in enumerate(row):
                 if _name(cell, "") == tvn:
+                    named = r
+                    hd = [""] * C
                     hd[j] = cell
-            if any(hd):
-                break
+                    break
         kv = _cols(o.timevar, vn, hd, vn, cc, "timevar()")
         if len(kv) != 1:
             raise _err("timevar(): one column required", 198)
         tcol = kv[0]
+        if not hd[tcol]:
+            named = None
     else:
         for j in range(C):
             col = [G[r][j] for r in range(nl)]
@@ -428,7 +439,7 @@ def _main(G0, vn0, hdr, o, say):
         raise _err("no time periods found in the header or in a column", 459)
     if wide:
         return _wide(G, vn, cc, rr, hdr, h, two, Ph, F, num, o, say, gen, tos)
-    return _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos)
+    return _long(G, vn, cc, rr, hdr, tcol, named, F, mask, num, o, say, gen, tos)
 
 
 def _wide(G, vn, cc, rr, hdr, h, two, Ph, F, num, o, say, gen, tos):
@@ -628,23 +639,20 @@ def _wide(G, vn, cc, rr, hdr, h, two, Ph, F, num, o, say, gen, tos):
                    nonnum, dup, o, say)
 
 
-def _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos):
+def _long(G, vn, cc, rr, hdr, tcol, named, F, mask, num, o, say, gen, tos):
     R, C = len(G), len(G[0])
     if o.series:
         raise _err("series() requires a wide table", 198)
-    raw = perv([row[tcol] for row in G], mask, 365)
+    # A year in a title above the named header is not an observation.
+    times = [row[tcol] if named is None or r > named else "" for r, row in enumerate(G)]
+    raw = perv(times, mask, 365)
     P = days(raw, F, bool(mask))
     # the header is the row above the first period of any frequency, or the
     # row of the name of timevar() above it (before frequency selection)
     Dr = [r for r in range(R) if P[r][1] is not None]
     if not Dr:
         raise _err("no time periods found in the time column", 459)
-    h = Dr[0] - 1 if Dr[0] > 0 else None
-    if o.timevar:
-        tvn = _name(" ".join(o.timevar), "-")
-        for r in range(Dr[0]):
-            if _name(G[r][tcol], "") == tvn:
-                h = r
+    h = named if named is not None else (Dr[0] - 1 if Dr[0] > 0 else None)
     if F is not None and F <= 12 and not any(p[1] == F for p in P):
         P = down(P, F)
     if F is None:
@@ -915,7 +923,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     Import time series and panel data from a non-trivial spreadsheet or
     text file as units, a time variable and values.
 
-    The Python port of Stata's ``xtimportu`` 2.0.3. The file is read as a
+    The Python port of Stata's ``xtimportu`` 2.0.4. The file is read as a
     grid of strings (Excel as ``import excel, allstring``, delimited text
     as ``import delimited`` with all columns as strings, a Stata dataset
     with its variable names as the header). The header with the time
@@ -956,7 +964,9 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
         the alternatives of ``regex``, in the same order.
     timevar : str or None
         The time column of a long table (default: found automatically).
-        A named time column can appear below row 20.
+        There is no row limit for named headers. Among rows with at least
+        two nonempty cells, use the last matching row before any period
+        appears, choosing the leftmost match. A data-only name gives 111.
     tformat : str or None
         A mask for the periods instead of the automatic recognition: the
         elements D, W, M, Q, H and Y in the order of the cells, e.g.
@@ -998,7 +1008,9 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
         The sheet of a workbook (default: the first sheet with periods).
     cellrange : str or None
         The first cell, last cell or both, e.g. ``"A3"``, ``":D5"`` or
-        ``"A3:D5"``. Reversed or out-of-bounds ranges give error 198.
+        ``"A3:D5"``. Addresses are absolute. An omitted start means the
+        first used row and column. The header counts from the first row
+        read. Reversed ranges or cells outside the used area give 198.
     encoding : str or None
         The encoding of delimited text (default: detected: utf-8,
         utf-16le, utf-16be or latin1).
@@ -1036,7 +1048,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
 
     Notes
     -----
-    The same importer is available in Stata (xtimportu 2.0.3), R
+    The same importer is available in Stata (xtimportu 2.0.4), R
     (rpanelimport), Julia (PanelImport.jl) and MATLAB/GNU Octave
     (mpanelimport), each with the same arguments; they read the same files
     into the same units, periods, values and labels. The README describes

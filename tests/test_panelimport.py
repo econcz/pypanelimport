@@ -432,5 +432,41 @@ def test_mixed_breaks_in_one_cell(tmp_path):
     assert run(f, panel="id", keep="nm")["nm"].tolist() == ["a\rb\r\nc\nd"] * 2
 
 
+@pytest.mark.parametrize("file", ["ghost_0_2021.csv", "ghost_22_memo.csv"])
+def test_observation_is_not_a_header(file):
+    with pytest.raises(PanelImportError) as e:
+        run(RG / file, timevar="ghost")
+    assert e.value.code == 111
+
+
+def test_last_matching_header_across_columns():
+    df = run(RG / "moved.csv", timevar="obs", panel="id")
+    assert df.attrs["panelimport"]["header"] == 3
+    assert df["year"].tolist() == [2024]
+    assert df["price"].tolist() == [5]
+
+
+@pytest.mark.parametrize("file", ["offset.xls", "offset.xlsx"])
+def test_absolute_excel_coordinates(file):
+    for opts in ({}, {"cellrange": ":E8"}, {"cellrange": "C5:E8"}):
+        df = run(RG / file, panel="C", **opts)
+        assert df.attrs["panelimport"]["header"] == 1
+        assert df["value"].tolist() == [11, 12, 21, 22]
+    for cr, code in [("B4:E8", 198), ("C5:E5", 2000)]:
+        with pytest.raises(PanelImportError) as e:
+            run(RG / file, cellrange=cr)
+        assert e.value.code == code
+
+
+def test_excel_blank_first_row():
+    for cr in [":C3", "A2", "A2:C3"]:
+        df = run(RG / "row2.xlsx", cellrange=cr)
+        assert df.attrs["panelimport"]["header"] == 1
+        assert df["value"].tolist() == [2, 3]
+    with pytest.raises(PanelImportError) as e:
+        run(RG / "row2.xlsx", cellrange="A1")
+    assert e.value.code == 198
+
+
 def test_version():
-    assert pi.__version__ == "2.0.3"
+    assert pi.__version__ == "2.0.4"

@@ -3,7 +3,7 @@ import math
 import re
 from functools import lru_cache
 
-# Time periods as in Stata's xtimportu 2.0.3 (_xu_per() and its helpers):
+# Time periods as in Stata's xtimportu 2.0.4 (_xu_per() and its helpers):
 # a period is a pair (t, f) of a Stata date value t (years; half years,
 # quarters, months and weeks since 1960; days since 1 January 1960) and a
 # frequency f (1, 2, 4, 12, 52 or 365); a missing period is (None, None).

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.4] – 2026-12-13
+
+### Fixed
+
+- `timevar` no longer treats a data value as a column name. It uses the last matching header before the data, even if an earlier match is in another column.
+- Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
+
 ## [2.0.3] – 2026-12-13
 
 ### Fixed

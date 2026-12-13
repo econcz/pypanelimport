@@ -10,7 +10,7 @@ import numpy as np
 from .errors  import PanelImportError
 from .periods import dofd
 
-# The file as a grid of strings, as Stata's xtimportu 2.0.3 reads it:
+# The file as a grid of strings, as Stata's xtimportu 2.0.4 reads it:
 # delimited text as `import delimited ..., varnames(nonames)
 # stringcols(_all) bindquote(strict)` (variables v1, v2, ...), Excel as
 # `import excel ..., allstring` (variables A, B, ...) and Stata datasets as
@@ -232,10 +232,10 @@ def _colnum(s: str) -> int:
     return n
 
 
-def _cellrange(cr: str):
+def _cellrange(cr: str, first_row: int, first_col: int):
     s = cr.strip()
     if s.startswith(":"):
-        s = "A1" + s
+        s = f"{_letters(first_col)}{first_row}" + s
     m = re.fullmatch(r"([A-Za-z]{1,3})0*([0-9]{1,7})"
                      r"(?::([A-Za-z]{1,3})0*([0-9]{1,7}))?", s)
     if not m:
@@ -391,14 +391,15 @@ class Workbook:
         rows = [k[0] for k in cells]
         cols = [k[1] for k in cells]
         nr, nc = max(rows, default=0), max(cols, default=0)
+        fr, fc = min(rows, default=1), min(cols, default=1)
         if cellrange:
-            r0, c0, r1, c1 = _cellrange(cellrange)
+            r0, c0, r1, c1 = _cellrange(cellrange, fr, fc)
             if r1 is None:
                 r1, c1 = nr, nc
-            if not (1 <= r0 <= r1 <= nr and 1 <= c0 <= c1 <= nc):
+            if not (fr <= r0 <= r1 <= nr and fc <= c0 <= c1 <= nc):
                 raise PanelImportError(f"cellrange({cellrange}) invalid", 198)
         else:
-            r0, c0, r1, c1 = min(rows), min(cols), nr, nc
+            r0, c0, r1, c1 = fr, fc, nr, nc
         G = [[cells.get((r, c), "") for c in range(c0, c1 + 1)]
              for r in range(r0, r1 + 1)]
         return G, [_letters(c) for c in range(c0, c1 + 1)]
