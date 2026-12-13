@@ -10,7 +10,7 @@ import numpy as np
 from .errors  import PanelImportError
 from .periods import dofd
 
-# The file as a grid of strings, as Stata's xtimportu 2.0.4 reads it:
+# The file as a grid of strings, as Stata's xtimportu 2.0.2 reads it:
 # delimited text as `import delimited ..., varnames(nonames)
 # stringcols(_all) bindquote(strict)` (variables v1, v2, ...), Excel as
 # `import excel ..., allstring` (variables A, B, ...) and Stata datasets as

@@ -469,4 +469,4 @@ def test_excel_blank_first_row():
 
 
 def test_version():
-    assert pi.__version__ == "2.0.4"
+    assert pi.__version__ == "2.0.2"

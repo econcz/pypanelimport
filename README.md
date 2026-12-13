@@ -2,7 +2,7 @@
 
 **pypanelimport** imports time series and panel data from tables that `pandas.read_excel()` or `pandas.read_csv()` alone do not turn into a panel: tables with titles, notes and footers around the data, periods in the header ("wide" tables) or in a column ("long" tables), headers of two rows (years over quarters or months), merged cells, identifiers in several columns, several series in one table, missing-value codes such as `n/a` or `--`, thousands separators and decimal commas. The result has one row per unit and period: the identifiers (a single one is named `unit`), a time variable named `year`, `halfyear`, `quarter`, `month`, `week` or `date`, and one or more value variables, sorted by the units and the time. Its first aim is the export files of the IMF World Economic Outlook database (tab-delimited UTF-16 text with an .xls extension); the downloads of the World Bank, Eurostat (TSV and SDMX-CSV), the OECD, the ECB, the BIS, FRED, the Bank of England, the ONS, the ILO, Our World in Data, the EIA and the Czech National Bank are read without preparation.
 
-Version 2.0.4 is the Python port of Stata's [`xtimportu`](https://github.com/econcz/stata-xtimportu) 2.0.4. The same importer is available in R ([rpanelimport](https://github.com/econcz/rpanelimport) 2.0.4), Julia ([PanelImport.jl](https://github.com/econcz/PanelImport.jl) 2.0.4) and MATLAB/GNU Octave ([mpanelimport](https://github.com/econcz/mpanelimport) 2.0.4), each with the function `panelimport()` and the same arguments (see [Correspondence with Stata, R, Julia and MATLAB](#correspondence-with-stata-r-julia-and-matlab)). They read the same files into the same units, periods, values and labels, and their READMEs and help files contain the same examples with their output. pypanelimport complements [pypanelauto](https://github.com/econcz/pypanelauto) and [pypanelrev](https://github.com/econcz/pypanelrev), which work on panels in long format. Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pypanelimport/blob/main/CHANGELOG.md).
+Version 2.0.2 is the Python port of Stata's [`xtimportu`](https://github.com/econcz/stata-xtimportu) 2.0.2. The same importer is available in R ([rpanelimport](https://github.com/econcz/rpanelimport) 2.0.2), Julia ([PanelImport.jl](https://github.com/econcz/PanelImport.jl) 2.0.2) and MATLAB/GNU Octave ([mpanelimport](https://github.com/econcz/mpanelimport) 2.0.2), each with the function `panelimport()` and the same arguments (see [Correspondence with Stata, R, Julia and MATLAB](#correspondence-with-stata-r-julia-and-matlab)). They read the same files into the same units, periods, values and labels, and their READMEs and help files contain the same examples with their output. pypanelimport complements [pypanelauto](https://github.com/econcz/pypanelauto) and [pypanelrev](https://github.com/econcz/pypanelrev), which work on panels in long format. Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pypanelimport/blob/main/CHANGELOG.md).
 
 ## Contents
 
@@ -29,7 +29,7 @@ Version 2.0.4 is the Python port of Stata's [`xtimportu`](https://github.com/eco
 - [Correspondence with Stata, R, Julia and MATLAB](#correspondence-with-stata-r-julia-and-matlab)
 - [Agreement with Stata](#agreement-with-stata)
 - [Limitations](#limitations)
-- [What's New in 2.0.4](#whats-new-in-204) · [What's New in 2.0.3](#whats-new-in-203) · [What's New in 2.0.2](#whats-new-in-202) · [What's New in 2.0.0](#whats-new-in-200)
+- [What's New in 2.0.2](#whats-new-in-202) · [What's New in 2.0.0](#whats-new-in-200)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [License](#license)
 
@@ -118,7 +118,7 @@ Every call prints a summary line, e.g. `(wide table, header in row 2: 2 unit(s),
 
 ## Examples
 
-Examples 1–6 are those of the help file of Stata's `xtimportu`; their files, created by the Stata code of the help, are in `tests/data/examples`. Examples 7–14 use files of the reference run in `tests/data/cases/in` (downloads of Eurostat, FRED and the Czech National Bank, and synthetic tables). Run them from the root folder of the repository (see [Installation](#installation)). The outputs below are those of pypanelimport 2.0.4 with pandas 3.1 (the display of data frames may differ slightly with other versions of pandas); Stata gives the same tables and summary lines, and the Stata commands of the reference cases are shown under the examples.
+Examples 1–6 are those of the help file of Stata's `xtimportu`; their files, created by the Stata code of the help, are in `tests/data/examples`. Examples 7–14 use files of the reference run in `tests/data/cases/in` (downloads of Eurostat, FRED and the Czech National Bank, and synthetic tables). Run them from the root folder of the repository (see [Installation](#installation)). The outputs below are those of pypanelimport 2.0.2 with pandas 3.1 (the display of data frames may differ slightly with other versions of pandas); Stata gives the same tables and summary lines, and the Stata commands of the reference cases are shown under the examples.
 
 ### 1. A Wide Excel Sheet, One Column per Year
 
@@ -768,7 +768,7 @@ Julia:          panelimport("weo.xls"; panel="iso", keep="country", series="weos
 MATLAB/Octave:  panelimport('weo.xls', 'panel', 'iso', 'keep', 'country', 'series', 'weosubjectcode', 'labels', {'subjectdescriptor', 'units'})
 ```
 
-| Stata ([xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.4) | Python (pypanelimport 2.0.4) | R ([rpanelimport](https://github.com/econcz/rpanelimport)), Julia ([PanelImport.jl](https://github.com/econcz/PanelImport.jl)), MATLAB/Octave ([mpanelimport](https://github.com/econcz/mpanelimport)), 2.0.4 |
+| Stata ([xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.2) | Python (pypanelimport 2.0.2) | R ([rpanelimport](https://github.com/econcz/rpanelimport)), Julia ([PanelImport.jl](https://github.com/econcz/PanelImport.jl)), MATLAB/Octave ([mpanelimport](https://github.com/econcz/mpanelimport)), 2.0.2 |
 |---|---|---|
 | `xtimportu excel` / `delimited` / `use` | `type="excel"` / `"delimited"` / `"dta"` (default `"auto"`) | `type` |
 | `sheet()`, `cellrange()`, `encoding()`, `delimiters()` | `sheet`, `cellrange`, `encoding`, `delimiter` | the same |
@@ -783,7 +783,7 @@ MATLAB/Octave:  panelimport('weo.xls', 'panel', 'iso', 'keep', 'country', 'serie
 
 ## Agreement with Stata
 
-The reference run of the ports (97 cases: Excel and delimited exports of the IMF, World Bank, Eurostat, OECD, ECB, BIS, FRED, Bank of England, ONS, ILO, Our World in Data, EIA and the Czech National Bank, synthetic tables with titles, notes, two-row and merged headers, fiscal years, decimal commas, missing codes, encodings and delimiters, and eight error cases) gives **97 of 97 cases agreeing with Stata's `xtimportu` 2.0.4** (Stata 19): the same stored results, variable names, types and labels, the same rows in the same order and the same values up to a relative difference of 10⁻¹⁰, and the same error return codes. A second battery of 867 generated tables and option sets (layouts, period forms, frequencies, encodings, delimiters, missing codes and the options) also gives **867 of 867** cases agreeing with Stata, in all five languages, and a third battery of 251 cases of an independent test (tables with mixed frequencies, invalid dates, line breaks in quoted cells, damaged workbooks, the WEO 2026 exports and others) gives **251 of 251**. The 81 cases of the reference run whose input files are small are shipped in `tests/data/cases` and run by the test suite (`pytest`); the others (the World Bank, WEO, BIS, ECB, ILO and OWID files of 60 KB to 670 KB, and an HTML decoy) and the second battery belong to the reference run only. The examples above were checked against Stata's output of the help file. A fourth battery checks daily observations against reported totals, distant headers, Excel ranges and quoted line breaks. All 218 cases agree with Stata. A fifth battery adds 244 cases, including false headers and worksheets with blank margins. All 1,677 cases agree with Stata.
+The reference run of the ports (97 cases: Excel and delimited exports of the IMF, World Bank, Eurostat, OECD, ECB, BIS, FRED, Bank of England, ONS, ILO, Our World in Data, EIA and the Czech National Bank, synthetic tables with titles, notes, two-row and merged headers, fiscal years, decimal commas, missing codes, encodings and delimiters, and eight error cases) gives **97 of 97 cases agreeing with Stata's `xtimportu` 2.0.2** (Stata 19): the same stored results, variable names, types and labels, the same rows in the same order and the same values up to a relative difference of 10⁻¹⁰, and the same error return codes. A second battery of 867 generated tables and option sets (layouts, period forms, frequencies, encodings, delimiters, missing codes and the options) also gives **867 of 867** cases agreeing with Stata, in all five languages, and a third battery of 251 cases of an independent test (tables with mixed frequencies, invalid dates, line breaks in quoted cells, damaged workbooks, the WEO 2026 exports and others) gives **251 of 251**. The 81 cases of the reference run whose input files are small are shipped in `tests/data/cases` and run by the test suite (`pytest`); the others (the World Bank, WEO, BIS, ECB, ILO and OWID files of 60 KB to 670 KB, and an HTML decoy) and the second battery belong to the reference run only. The examples above were checked against Stata's output of the help file. A fourth battery checks daily observations against reported totals, distant headers, Excel ranges and quoted line breaks. All 218 cases agree with Stata. A fifth battery adds 244 cases, including false headers and worksheets with blank margins. A sixth battery adds 286 cases, including Excel sheets with formatted but empty margins. All 1,963 cases agree with Stata. An independent audit checked 215 additional cases and found no discrepancies across the six runtimes.
 
 ## Limitations
 
@@ -800,28 +800,15 @@ The reference run of the ports (97 cases: Excel and delimited exports of the IMF
 - **Representation.** Identifiers of whole numbers are `int64` (Stata: double); `generate=None` stands for Stata's default (no `generate()`).
 - **Memory.** The whole sheet or file is read into memory as a grid of Python strings before it is parsed.
 
-## What's New in 2.0.4
-
-- `timevar` no longer treats a data value as a column name. It uses the last matching header before the data, even if an earlier match is in another column.
-- Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
-
-## What's New in 2.0.3
-
-- In a long table, a reported year, half year, quarter or month takes precedence over daily observations for that unit and period. The importer drops the overlapping days before counting duplicates or aggregating, regardless of row order. It keeps days for other units and periods.
-- `timevar` now finds a named column even when its header is below row 20.
-- Excel ranges must be ordered and within the worksheet's used bounds. Use `A1:C3`, `B2` (from B2 onward) or `:C3` (through C3). Invalid ranges, including `B2:`, give error 198.
-- Quoted text preserves lone CR, LF and CR LF separately, including when they occur in the same cell.
-
 ## What's New in 2.0.2
 
-Version 2.0.2 follows `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions:
-
-- A time column without any period (e.g. text, or dates such as `20240229` without `tformat`) raises an error (459), *no time periods found in the time column*; before, it gave a panel with missing dates.
-- In a long table, the header is found before the rows are selected by frequency, so that a first row of another frequency (e.g. a year above months with `tfrequency="M"`) no longer takes the place of the header; the ONS file of the reference run now has its header in row 8.
-- Requests to convert weeks to years, half years, quarters or months give a clear error (459).
-- Line breaks within quoted cells of text files are kept as in the file (CR LF or LF); pypanelimport already did so, and Stata now does the same.
-- The errors carry Stata's return codes, and their text ends with them (`str(e)` gives *"message (r(code))"* instead of *"message [Code: code]"*): a damaged workbook or sheet 603, a missing worksheet or file 601, a .dta file that is not a Stata dataset 610; the errors of the readers are no longer shown raw.
-- Regression tests of these cases, a wide table with a single selected period and a file with a header only.
+- Long tables use the header before filtering by frequency. A named `timevar` can be below row 20. The last matching header before the data wins, even if the name moves to another column. A data value cannot supply the name.
+- A reported year, half year, quarter, or month takes precedence over daily observations for that unit and period. Days still contribute where no total is reported.
+- Populated cells determine the worksheet bounds. Formatting alone does not extend them. Column letters refer to the original worksheet, and header rows are counted from the selected grid. For example, if the data occupy `C5:E8`, then `C5`, `:E8`, and `C5:E8` select the same range. Invalid, reversed, or out-of-bounds ranges give error 198.
+- Quoted fields preserve CR, LF, and CR LF exactly, even in the same cell.
+- A time column without recognizable periods and unsupported conversions from weeks give error 459. A blank selection inside a table or a header without observations gives error 2000.
+- Error messages end in the Stata return code, for example ` (r(601))` for a missing worksheet. A damaged workbook gives error 603.
+- `str(e)` now ends with ` (r(code))` instead of ` [Code: code]`. The `message` and `code` attributes and `as_dict()` are unchanged.
 
 ## What's New in 2.0.0
 
@@ -838,7 +825,7 @@ See [CHANGELOG.md](https://github.com/econcz/pypanelimport/blob/main/CHANGELOG.m
 
 If you use pypanelimport in your work, please cite the package and the version you used (`panelimport.__version__`):
 
-Bolotov, I. (2026). *pypanelimport: Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files*. Python package version 2.0.4. <https://github.com/econcz/pypanelimport>
+Bolotov, I. (2026). *pypanelimport: Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files*. Python package version 2.0.2. <https://github.com/econcz/pypanelimport>
 
 and the Stata command that it ports:
 
@@ -850,7 +837,7 @@ Bolotov, I. (2020). XTIMPORTU: Stata module to import monthly, quarterly, half-y
   title   = {pypanelimport: Import Time Series and Panel Data from
              Non-Trivial Spreadsheets and Text Files},
   year    = {2026},
-  version = {2.0.4},
+  version = {2.0.2},
   url     = {https://github.com/econcz/pypanelimport}
 }
 

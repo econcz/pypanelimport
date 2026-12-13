@@ -13,7 +13,7 @@ from .periods import (MISS, utrim, strtoreal, freq_code, fname, fadj, perv, days
 from .readers import (kind, detect_encoding, detect_delimiter, read_delimited,
                       delimiter_chars, Workbook, read_dta)
 
-# panelimport() is the Python port of Stata's xtimportu 2.0.4: the file is
+# panelimport() is the Python port of Stata's xtimportu 2.0.2: the file is
 # read as a grid of strings; the header with the time periods (or the time
 # column of a long table), the identifiers, the data rows and the values
 # are found in it, and the panel of units, a time variable and one or more
@@ -923,7 +923,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     Import time series and panel data from a non-trivial spreadsheet or
     text file as units, a time variable and values.
 
-    The Python port of Stata's ``xtimportu`` 2.0.4. The file is read as a
+    The Python port of Stata's ``xtimportu`` 2.0.2. The file is read as a
     grid of strings (Excel as ``import excel, allstring``, delimited text
     as ``import delimited`` with all columns as strings, a Stata dataset
     with its variable names as the header). The header with the time
@@ -1048,7 +1048,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
 
     Notes
     -----
-    The same importer is available in Stata (xtimportu 2.0.4), R
+    The same importer is available in Stata (xtimportu 2.0.2), R
     (rpanelimport), Julia (PanelImport.jl) and MATLAB/GNU Octave
     (mpanelimport), each with the same arguments; they read the same files
     into the same units, periods, values and labels. The README describes
