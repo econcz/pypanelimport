@@ -11,7 +11,7 @@ from panelimport.periods import per, perv, strtoreal, tdisplay, tlabel
 from panelimport.readers import parse_delimited, xlnum, g21, Workbook
 from panelimport.panelimport import _name, _dedup
 
-# Examples of the help of Stata's xtimportu 2.0.0 (the files were created
+# Examples of the help of Stata's xtimportu 2.0.2 (the files were created
 # by the Stata code of the help in Stata 19, and the expected results are
 # Stata's), the readers as Stata's import commands and the options.
 
@@ -285,5 +285,123 @@ def test_header_text_as_column_and_detected_decimal_commas(capsys):
     assert df["value"].tolist()[:2] == [-2.4, -11.8]
 
 
+# regressions of 2.0.2 (the cases of xtimportu 2.0.2 in Stata 19; the files
+# are in data/regress) -------------------------------------------------------
+RG = DATA / "regress"
+
+
+@pytest.mark.parametrize("file,kw", [
+    ("repro_no_dates.csv", dict(panel="id", timevar="obs")),
+    ("repro_no_dates.csv", dict(timevar="obs", tfrequency="Y")),
+    ("mask_ymd.csv", dict(timevar="obs")),
+])
+def test_time_column_without_periods(file, kw):
+    with pytest.raises(PanelImportError) as e:
+        run(RG / file, **kw)
+    assert e.value.code == 459 and e.value.message ==                         \
+           "no time periods found in the time column"
+    assert str(e.value).endswith(" (r(459))")
+
+
+def test_compact_dates_with_tformat_are_days():
+    df = run(RG / "mask_ymd.csv", timevar="obs", tformat="YMD")
+    assert df.attrs["panelimport"]["freq"] == "daily"
+    assert df["date"].tolist()[0] == pd.Timestamp("2024-02-28")
+
+
+@pytest.mark.parametrize("file", ["repro_mid.csv", "repro_reverse.csv"])
+def test_long_header_before_frequency_selection(file, capsys):
+    df = panelimport(RG / file, panel="id", timevar="obs", tfrequency="M")
+    out = capsys.readouterr().out
+    assert out == ("note: 1 row(s) of other frequencies left out\n"
+                   "(long table, header in row 1: 1 unit(s), 2 monthly "
+                   "period(s) 2020m1-2020m2, 1 variable(s), 2 observations)"
+                   "\n")
+    assert df.columns.tolist() == ["unit", "month", "price"]
+    assert df["unit"].tolist() == ["X", "X"]
+    assert df["price"].tolist() == [2.0, 3.0]
+
+
+@pytest.mark.parametrize("kw", [{}, dict(panel=["iso", "type"],
+                                         timevar="when", tstring=True,
+                                         noempty=True)])
+def test_long_header_with_mixed_frequencies(kw):
+    df = run(RG / "mixed_long.csv", **kw)
+    s  = df.attrs["panelimport"]
+    assert (s["N"], s["N_g"], s["T"], s["header"], s["duplicates"]) ==       \
+           (4, 2, 2, 1, 2)
+    assert (s["first"], s["last"], s["freq"]) == ("2020m2", "2020m10",
+                                                  "monthly")
+    assert df["sales"].tolist() == [4.0, 6.0, 2.0, 3.0]
+    assert df["cost"].tolist() == [4.25, 6.5, 3.25, 5.5]
+
+
+def test_long_header_with_invalid_dates():
+    df = run(RG / "bad_date.csv", timevar="d", tformat="YMD")
+    s  = df.attrs["panelimport"]
+    assert (s["header"], s["first"], s["last"]) == (1, "28feb2023",
+                                                    "29feb2024")
+    assert df["flow"].tolist() == [2.0, 4.0]
+    df = run(RG / "bad_date.csv", timevar="d", tstring=True)
+    assert df.attrs["panelimport"]["header"] == 1
+    assert df["unit"].tolist() == ["N", "N"]
+
+
+@pytest.mark.parametrize("kw", [dict(tfrequency="Y"),
+                                dict(tfrequency="Y", aggregate="sum"),
+                                dict(tfrequency="Q")])
+def test_weeks_cannot_become_lower_frequencies(kw):
+    with pytest.raises(PanelImportError) as e:
+        run(RG / "repro_week2y.csv", panel="id", timevar="obs", **kw)
+    f = "yearly" if kw["tfrequency"] == "Y" else "quarterly"
+    assert e.value.code == 459 and e.value.message ==                         \
+           f"weekly periods cannot be converted to {f} periods"
+
+
+def test_wide_table_with_one_selected_period():
+    df = run(RG / "repro_year2.csv", tfrequency="Y")
+    assert df["unit"].tolist() == ["E", "W"]
+    assert df["year"].tolist() == [2021, 2021]
+    assert df["value"].tolist() == [3.0, 9.0]
+
+
+@pytest.mark.parametrize("file,eol", [("repro_crlfonly.csv", "\r\n"),
+                                      ("repro_lfonly.csv", "\n")])
+def test_line_breaks_in_quoted_cells_as_in_the_file(file, eol):
+    df = run(RG / file, panel="id", keep="nm")
+    assert df["nm"].tolist() == [f"a{eol}b"] * 2 + [f"c{eol}d"] * 2
+    assert df["value"].tolist() == [1.0, 2.0, 3.0, 4.0]
+
+
+def test_header_only_file():
+    with pytest.raises(PanelImportError) as e:
+        run(RG / "header.csv")
+    assert e.value.code == 2000 and e.value.message ==                        \
+           "no data rows below the header"
+
+
+@pytest.mark.parametrize("file", ["corrupt.xlsx", "broken.xls"])
+def test_corrupt_workbook(file):
+    with pytest.raises(PanelImportError) as e:
+        run(RG / file)
+    assert e.value.code == 603 and str(e.value).endswith(" (r(603))")
+
+
+def test_error_codes_in_the_text(tmp_path):
+    with pytest.raises(PanelImportError) as e:
+        run(EX / "grunfeld.xlsx", sheet="Not present")
+    assert e.value.code == 601
+    assert str(e.value) == "worksheet Not present not found (r(601))"
+    with pytest.raises(PanelImportError) as e:
+        run(tmp_path / "missing.csv")
+    assert e.value.code == 601 and str(e.value).endswith(" (r(601))")
+    f = tmp_path / "bad.dta"
+    f.write_bytes(b"not a Stata dataset")
+    with pytest.raises(PanelImportError) as e:
+        run(f)
+    assert e.value.code == 610
+    assert e.value.as_dict()["code"] == 610
+
+
 def test_version():
-    assert pi.__version__ == "2.0.0"
+    assert pi.__version__ == "2.0.2"

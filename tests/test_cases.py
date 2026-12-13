@@ -10,7 +10,7 @@ import pytest
 
 from panelimport import panelimport, PanelImportError
 
-# The cases of the reference run of Stata's xtimportu 2.0.0 (Stata 19)
+# The cases of the reference run of Stata's xtimportu 2.0.2 (Stata 19)
 # whose input files are small enough to ship with the package: the inputs
 # are in data/cases/in, Stata's results in data/cases/stata (<id>.meta:
 # the stored results and the variables; <id>.csv: the data, the periods as

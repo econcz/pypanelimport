@@ -2,7 +2,7 @@ rc	0
 N	151
 N_g	1
 T	151
-header	45
+header	8
 nonnumeric	0
 duplicates	0
 first	1989q1
@@ -16,4 +16,4 @@ keep
 encoding	utf-8
 delimiter	,
 var	quarter	int	
-var	v2	double	3.4
+var	v2	double	

@@ -13,7 +13,7 @@ from .periods import (MISS, utrim, strtoreal, freq_code, fname, fadj, perv,
 from .readers import (kind, detect_encoding, detect_delimiter, read_delimited,
                       delimiter_chars, Workbook, read_dta)
 
-# panelimport() is the Python port of Stata's xtimportu 2.0.0: the file is
+# panelimport() is the Python port of Stata's xtimportu 2.0.2: the file is
 # read as a grid of strings; the header with the time periods (or the time
 # column of a long table), the identifiers, the data rows and the values
 # are found in it, and the panel of units, a time variable and one or more
@@ -631,17 +631,31 @@ def _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos):
     if o.series:
         raise _err("series() requires a wide table", 198)
     P = perv([G[r][tcol] for r in range(R)], mask, F)
+    # the header is the row above the first period of any frequency, or the
+    # row of the name of timevar() above it (before frequency selection)
+    Dr = [r for r in range(R) if P[r][1] is not None]
+    if not Dr:
+        raise _err("no time periods found in the time column", 459)
+    h = Dr[0] - 1 if Dr[0] > 0 else None
+    if o.timevar:
+        tvn = _name(" ".join(o.timevar), "-")
+        for r in range(Dr[0]):
+            if _name(G[r][tcol], "") == tvn:
+                h = r
     if F is not None and F <= 12 and not any(p[1] == F for p in P):
         P = down(P, F)
     if F is None:
         F = mode([p[1] for p in P])
-    Dr = [r for r in range(R) if P[r][1] == F]
+    Dr = [r for r in range(R) if P[r][1] == F] if F is not None else []
     if not Dr:
+        fq = [p[1] for p in P if p[1] is not None]
+        if F is not None and F <= 12 and any(f > 12 for f in fq):
+            raise _err(f"{fadj(max(fq))} periods cannot be converted to "
+                       f"{fadj(F)} periods", 459)
         raise _err(f"no {fadj(F)} periods in the time column", 459)
     nper = sum(1 for p in P if p[1] is not None)
     if len(Dr) < nper:
         say(f"note: {nper - len(Dr)} row(s) of other frequencies left out")
-    h  = Dr[0] - 1 if Dr[0] > 0 else None
     ic = [c for c in range(C)
           if c != tcol and any(G[r][c] != "" for r in Dr)]
     if not ic:
@@ -863,6 +877,18 @@ def _from_frame(df) -> tuple:
     return vals, [str(c) for c in df.columns]
 
 
+def _sheet(wb, path, sheet, cellrange):
+    """A worksheet as a grid; the errors of the reader become Stata's
+    (603: the workbook could not be read)."""
+    try:
+        return wb.grid(sheet, cellrange)
+    except PanelImportError:
+        raise
+    except Exception as e:
+        raise _err(f"{path} could not be read as an Excel workbook ({e})",
+                   603) from e
+
+
 def panelimport(file, type="auto", panel=None, keep=None, series=None,
                 labels=None, regex=None, encode=None, timevar=None,
                 tformat=None, tfrequency=None, tstring=False, generate=None,
@@ -874,7 +900,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     Import time series and panel data from a non-trivial spreadsheet or
     text file as units, a time variable and values.
 
-    The Python port of Stata's ``xtimportu`` 2.0.0. The file is read as a
+    The Python port of Stata's ``xtimportu`` 2.0.2. The file is read as a
     grid of strings (Excel as ``import excel, allstring``, delimited text
     as ``import delimited`` with all columns as strings, a Stata dataset
     with its variable names as the header). The header with the time
@@ -985,11 +1011,12 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     ------
     PanelImportError
         With Stata's message and return code, e.g. "no time periods found
-        in the header or in a column" (459).
+        in the header or in a column" (459); its text ends with the code
+        as Stata shows it, " (r(459))".
 
     Notes
     -----
-    The same importer is available in Stata (xtimportu 2.0.0), R
+    The same importer is available in Stata (xtimportu 2.0.2), R
     (rpanelimport), Julia (PanelImport.jl) and MATLAB/GNU Octave
     (mpanelimport), each with the same arguments; they read the same files
     into the same units, periods, values and labels. The README describes
@@ -1091,7 +1118,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
                        603) from e
         if sheet is None:
             sheets = list(wb.names)
-        G, vn = wb.grid(sheet, cellrange)
+        G, vn = _sheet(wb, path, sheet, cellrange)
     elif t == "delimited":
         o.enc = encoding.lower() if encoding else detect_encoding(path)
         enc = o.enc
@@ -1104,7 +1131,10 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
         if encoding:
             o.enc = ""
     else:
-        G, vn = read_dta(path)
+        try:
+            G, vn = read_dta(path)
+        except Exception as e:
+            raise _err(f"{path} not Stata format ({e})", 610) from e
         hdr = 1
     G, vn = pre(G, vn)
     i = 0
@@ -1119,7 +1149,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
                 say(f'note: no time periods in sheet "{sheets[i - 1]}"; '
                     f'sheet "{sheets[i]}" is read')
                 flush()
-                G, vn = pre(*wb.grid(sheets[i], cellrange))
+                G, vn = pre(*_sheet(wb, path, sheets[i], cellrange))
                 continue
             flush()
             raise

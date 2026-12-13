@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] – 2026-12-13
+
+The Python implementation of Stata's `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions (Stata, Python, R, Julia and MATLAB/Octave). The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
+
+### Fixed
+
+- A time column without any period (e.g. text, or compact dates such as `20240228` or `1963/07/23` without `tformat`; with `tformat="YMD"` they are days) raises *no time periods found in the time column* (459) before any frequency selection; before, it gave a panel with missing dates.
+- The header of a long table is found before the rows are selected by frequency: it is the row above the first period of any frequency or, with `timevar`, the last row above it that holds the name of `timevar`. A first row of another frequency (e.g. a year above months with `tfrequency="M"`) no longer takes the place of the header; the ONS file of the reference run (`ons/d7g7.csv`) now has its header in row 8 (before, 196 or 45).
+- Weeks (and days) cannot become half years, quarters, months or years: if no row has the frequency of `tfrequency` and the time column has weeks or days, the error is *weekly periods cannot be converted to yearly periods* (or the like, 459) instead of *no yearly periods in the time column*.
+
+### Changed
+
+- The errors carry Stata's return codes, and the text of a `PanelImportError` ends with the code as Stata shows it: `str(e)` gives *"message (r(code))"* (before, *"message [Code: code]"*); `e.message`, `e.code` and `e.as_dict()` are unchanged. The errors of the readers are mapped and no longer shown raw: a damaged workbook or a sheet that cannot be read 603, a missing worksheet or file 601, a .dta file that is not a Stata dataset 610.
+- Line breaks within quoted cells of text files are kept as in the file (CR LF or LF), as before; Stata's `xtimportu` 2.0.2 now does the same.
+- The reference results of the ONS cases shipped in `tests/data/cases/stata` are those of `xtimportu` 2.0.2.
+
+### Added
+
+- Regression tests (files in `tests/data/regress`): a time column without periods, compact dates with and without `tformat`, the header of long tables with a first row of another frequency, mixed frequencies and invalid dates, weeks that cannot be converted, a wide table with a single selected period, line breaks (CR LF and LF) in quoted cells, a file with a header only, damaged .xlsx and .xls workbooks, and the codes in the text of the errors.
+- The README describes these behaviors (the algorithm, the errors, the limitations) and the third battery of 251 cases of the independent test, which agrees with Stata.
+
 ## [2.0.0] – 2026-12-12
 
 The first release: the Python implementation of Stata's `xtimportu` 2.0.0, with the same function and arguments as the R package rpanelimport, the Julia package PanelImport.jl and the MATLAB/Octave package mpanelimport (2.0.0). The preparation of version 2.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.

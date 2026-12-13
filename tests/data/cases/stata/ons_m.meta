@@ -2,7 +2,7 @@ rc	0
 N	454
 N_g	1
 T	454
-header	196
+header	8
 nonnumeric	0
 duplicates	0
 first	1989m1
@@ -16,4 +16,4 @@ keep
 encoding	utf-8
 delimiter	,
 var	month	int	
-var	v2	double	3.1
+var	v2	double	

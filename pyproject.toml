@@ -1,6 +1,6 @@
 [project]
 name = "pypanelimport"
-version = "2.0.0"
+version = "2.0.2"
 description = "Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files (rpanelimport and Stata's xtimportu)"
 readme = "README.md"
 requires-python = ">=3.11"
