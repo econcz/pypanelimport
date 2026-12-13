@@ -3,7 +3,7 @@ import math
 import re
 from functools import lru_cache
 
-# Time periods as in Stata's xtimportu 2.0.2 (_xu_per() and its helpers):
+# Time periods as in Stata's xtimportu 2.0.3 (_xu_per() and its helpers):
 # a period is a pair (t, f) of a Stata date value t (years; half years,
 # quarters, months and weeks since 1960; days since 1 January 1960) and a
 # frequency f (1, 2, 4, 12, 52 or 365); a missing period is (None, None).
@@ -495,13 +495,13 @@ def days(P: list, F, has_mask: bool) -> list:
     become months, quarters, half years or years; ``tfrequency()``
     converts days directly."""
     i = [r for r, p in enumerate(P) if p[1] == 365]
-    if not i:
+    if not i or F == 365:
         return P
     P = list(P)
     dd = [dofd(P[r][0]) for r in i]
     m  = [d.month for d in dd]
     y  = [d.year for d in dd]
-    if F is not None and F != 365:
+    if F is not None:
         for r, mm, yy in zip(i, m, y):
             if F == 1:
                 P[r] = (yy, 1)
@@ -512,7 +512,7 @@ def days(P: list, F, has_mask: bool) -> list:
             elif F == 12:
                 P[r] = (ym(yy, mm), 12)
         return P
-    if F == 365 or has_mask:
+    if has_mask:
         return P
     first = all(d.day == 1 for d in dd)
     last  = all((d + _dt.timedelta(days=1)).day == 1 for d in dd)

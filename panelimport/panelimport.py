@@ -8,12 +8,12 @@ import numpy  as np
 import pandas as pd
 
 from .errors  import PanelImportError
-from .periods import (MISS, utrim, strtoreal, freq_code, fname, fadj, perv,
+from .periods import (MISS, utrim, strtoreal, freq_code, fname, fadj, perv, days,
                       ndist, hdr2, mode, down, mk, tdisplay, tlabel, tdate)
 from .readers import (kind, detect_encoding, detect_delimiter, read_delimited,
                       delimiter_chars, Workbook, read_dta)
 
-# panelimport() is the Python port of Stata's xtimportu 2.0.2: the file is
+# panelimport() is the Python port of Stata's xtimportu 2.0.3: the file is
 # read as a grid of strings; the header with the time periods (or the time
 # column of a long table), the identifiers, the data rows and the values
 # are found in it, and the panel of units, a time variable and one or more
@@ -404,10 +404,12 @@ def _main(G0, vn0, hdr, o, say):
     if o.timevar:
         hd  = [""] * C
         tvn = _name(" ".join(o.timevar), "-")
-        for j in range(C):
-            for r in range(min(R, 20)):
-                if _name(G[r][j], "") == tvn:
-                    hd[j] = G[r][j]
+        for row in G:
+            for j, cell in enumerate(row):
+                if _name(cell, "") == tvn:
+                    hd[j] = cell
+            if any(hd):
+                break
         kv = _cols(o.timevar, vn, hd, vn, cc, "timevar()")
         if len(kv) != 1:
             raise _err("timevar(): one column required", 198)
@@ -630,7 +632,8 @@ def _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos):
     R, C = len(G), len(G[0])
     if o.series:
         raise _err("series() requires a wide table", 198)
-    P = perv([G[r][tcol] for r in range(R)], mask, F)
+    raw = perv([row[tcol] for row in G], mask, 365)
+    P = days(raw, F, bool(mask))
     # the header is the row above the first period of any frequency, or the
     # row of the name of timevar() above it (before frequency selection)
     Dr = [r for r in range(R) if P[r][1] is not None]
@@ -686,6 +689,7 @@ def _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos):
         if o.encode:
             for j in pcol:
                 _encode(S, j, o)
+        Dr = [r for r, k in zip(Dr, keep) if k]
         S  = [v for v, k in zip(S, keep) if k]
         X  = [[v for v, k in zip(x, keep) if k] for x in X]
         tv = [v for v, k in zip(tv, keep) if k]
@@ -700,6 +704,17 @@ def _long(G, vn, cc, rr, hdr, tcol, F, mask, num, o, say, gen, tos):
     n   = len(S)
     key = [_key(row, pcol) for row in S] if pcol else [""] * n
     u, ng = _group([k + "\x1f" + _f12(t) for k, t in zip(key, tv)])
+    # A reported period takes precedence over converted days for this key.
+    if F <= 12 and any(raw[r][1] == 365 for r in Dr):
+        reported = {g for g, r in zip(u, Dr) if raw[r][1] != 365}
+        if reported:
+            keep = [i for i, r in enumerate(Dr)
+                    if raw[r][1] != 365 or u[i] not in reported]
+            S = [S[i] for i in keep]
+            X = [[x[i] for i in keep] for x in X]
+            tv = [tv[i] for i in keep]
+            u = [u[i] for i in keep]
+            n = len(keep)
     rep = [None] * ng
     for i in range(n):
         if rep[u[i]] is None:
@@ -900,7 +915,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     Import time series and panel data from a non-trivial spreadsheet or
     text file as units, a time variable and values.
 
-    The Python port of Stata's ``xtimportu`` 2.0.2. The file is read as a
+    The Python port of Stata's ``xtimportu`` 2.0.3. The file is read as a
     grid of strings (Excel as ``import excel, allstring``, delimited text
     as ``import delimited`` with all columns as strings, a Stata dataset
     with its variable names as the header). The header with the time
@@ -941,6 +956,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
         the alternatives of ``regex``, in the same order.
     timevar : str or None
         The time column of a long table (default: found automatically).
+        A named time column can appear below row 20.
     tformat : str or None
         A mask for the periods instead of the automatic recognition: the
         elements D, W, M, Q, H and Y in the order of the cells, e.g.
@@ -948,7 +964,10 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
         of two-digit years (``"MD20Y"``).
     tfrequency : str or None
         The frequency: ``"Y"``, ``"H"``, ``"Q"``, ``"M"``, ``"W"`` or
-        ``"D"`` (default: the most frequent one).
+        ``"D"`` (default: the most frequent one). In long tables, a
+        reported year, half year, quarter or month takes precedence over
+        converted days for the same unit and period before aggregation.
+        Weeks cannot be converted to those periods, nor days to weeks.
     tstring : bool, default False
         Stores the periods as strings ("2020", "2020-Q1", "2020-M1", ...,
         "2020-01-31").
@@ -978,7 +997,8 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     sheet : str or None
         The sheet of a workbook (default: the first sheet with periods).
     cellrange : str or None
-        The cells of the sheet, e.g. ``"A3:D5"``.
+        The first cell, last cell or both, e.g. ``"A3"``, ``":D5"`` or
+        ``"A3:D5"``. Reversed or out-of-bounds ranges give error 198.
     encoding : str or None
         The encoding of delimited text (default: detected: utf-8,
         utf-16le, utf-16be or latin1).
@@ -1016,7 +1036,7 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
 
     Notes
     -----
-    The same importer is available in Stata (xtimportu 2.0.2), R
+    The same importer is available in Stata (xtimportu 2.0.3), R
     (rpanelimport), Julia (PanelImport.jl) and MATLAB/GNU Octave
     (mpanelimport), each with the same arguments; they read the same files
     into the same units, periods, values and labels. The README describes

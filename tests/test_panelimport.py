@@ -403,5 +403,34 @@ def test_error_codes_in_the_text(tmp_path):
     assert e.value.as_dict()["code"] == 610
 
 
+@pytest.mark.parametrize("total_first", [False, True])
+def test_daily_fallback_by_unit_and_period(tmp_path, total_first):
+    f = tmp_path / "overlap.csv"
+    rows = ["X,2024-02-28,2", "X,2024-02-29,3", "X,2024,5"]
+    if total_first:
+        rows.reverse()
+    rows.extend(["X,2025-03-04,8", "Y,2024-02-28,4", "Y,2024-02-29,7"])
+    f.write_text("note,,\n" * 20 + "id,Obs.,price\n" + "\n".join(rows))
+    opts = dict(panel="id", timevar="obs", tfrequency="Y")
+    df = run(f, **opts, aggregate="sum")
+    assert df.attrs["panelimport"]["header"] == 21
+    assert df.attrs["panelimport"]["duplicates"] == 1
+    assert df["price"].tolist() == [5, 8, 11]
+    assert run(f, **opts)["price"].tolist() == [5, 8, 4]
+
+
+@pytest.mark.parametrize("cr", ["A0", "B2:A2", "A1:Z9999", "A:C", "A1:"])
+def test_bad_excel_range(cr):
+    with pytest.raises(PanelImportError) as e:
+        run(EX / "grunfeld.xlsx", cellrange=cr)
+    assert e.value.code == 198
+
+
+def test_mixed_breaks_in_one_cell(tmp_path):
+    f = tmp_path / "breaks.csv"
+    f.write_bytes(b'id,nm,2020,2021\nA,"a\rb\r\nc\nd",1,2\n')
+    assert run(f, panel="id", keep="nm")["nm"].tolist() == ["a\rb\r\nc\nd"] * 2
+
+
 def test_version():
-    assert pi.__version__ == "2.0.2"
+    assert pi.__version__ == "2.0.3"

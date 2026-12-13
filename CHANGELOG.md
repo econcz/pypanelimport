@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] – 2026-12-13
+
+### Fixed
+
+- In a long table, a reported year, half year, quarter or month takes precedence over daily observations for that unit and period. The importer drops the overlapping days before counting duplicates or aggregating, regardless of row order. It keeps days for other units and periods.
+- `timevar` now finds a named column even when its header is below row 20.
+- Excel ranges must be ordered and within the worksheet's used bounds. Use `A1:C3`, `B2` (from B2 onward) or `:C3` (through C3). Invalid ranges, including `B2:`, give error 198.
+- Quoted text preserves lone CR, LF and CR LF separately, including when they occur in the same cell.
+
 ## [2.0.2] – 2026-12-13
 
 The Python implementation of Stata's `xtimportu` 2.0.2, which corrects errors found by an independent test of the five language versions (Stata, Python, R, Julia and MATLAB/Octave). The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
@@ -10,7 +19,7 @@ The Python implementation of Stata's `xtimportu` 2.0.2, which corrects errors fo
 
 - A time column without any period (e.g. text, or compact dates such as `20240228` or `1963/07/23` without `tformat`; with `tformat="YMD"` they are days) raises *no time periods found in the time column* (459) before any frequency selection; before, it gave a panel with missing dates.
 - The header of a long table is found before the rows are selected by frequency: it is the row above the first period of any frequency or, with `timevar`, the last row above it that holds the name of `timevar`. A first row of another frequency (e.g. a year above months with `tfrequency="M"`) no longer takes the place of the header; the ONS file of the reference run (`ons/d7g7.csv`) now has its header in row 8 (before, 196 or 45).
-- Weeks (and days) cannot become half years, quarters, months or years: if no row has the frequency of `tfrequency` and the time column has weeks or days, the error is *weekly periods cannot be converted to yearly periods* (or the like, 459) instead of *no yearly periods in the time column*.
+- Requests to convert weeks to years, half years, quarters or months give a clear error (459).
 
 ### Changed
 

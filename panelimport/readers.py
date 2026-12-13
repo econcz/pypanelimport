@@ -10,7 +10,7 @@ import numpy as np
 from .errors  import PanelImportError
 from .periods import dofd
 
-# The file as a grid of strings, as Stata's xtimportu 2.0.2 reads it:
+# The file as a grid of strings, as Stata's xtimportu 2.0.3 reads it:
 # delimited text as `import delimited ..., varnames(nonames)
 # stringcols(_all) bindquote(strict)` (variables v1, v2, ...), Excel as
 # `import excel ..., allstring` (variables A, B, ...) and Stata datasets as
@@ -233,12 +233,15 @@ def _colnum(s: str) -> int:
 
 
 def _cellrange(cr: str):
-    m = re.fullmatch(r"\s*(?:([A-Za-z]+)(\d+))?\s*"
-                     r"(?::\s*(?:([A-Za-z]+)(\d+))?)?\s*", cr or "")
+    s = cr.strip()
+    if s.startswith(":"):
+        s = "A1" + s
+    m = re.fullmatch(r"([A-Za-z]{1,3})0*([0-9]{1,7})"
+                     r"(?::([A-Za-z]{1,3})0*([0-9]{1,7}))?", s)
     if not m:
         raise PanelImportError(f"cellrange({cr}) invalid", 198)
-    r0 = int(m.group(2)) if m.group(2) else None
-    c0 = _colnum(m.group(1)) if m.group(1) else None
+    r0 = int(m.group(2))
+    c0 = _colnum(m.group(1))
     r1 = int(m.group(4)) if m.group(4) else None
     c1 = _colnum(m.group(3)) if m.group(3) else None
     return r0, c0, r1, c1
@@ -383,17 +386,19 @@ class Workbook:
         if sheet not in self.names:
             raise PanelImportError(f"worksheet {sheet} not found", 601)
         cells = {k: v for k, v in self._cells(sheet).items() if v != ""}
-        r0 = c0 = r1 = c1 = None
-        if cellrange:
-            r0, c0, r1, c1 = _cellrange(cellrange)
-        if not cells and (r0 is None or r1 is None):
+        if not cells and not cellrange:
             return [], []
         rows = [k[0] for k in cells]
         cols = [k[1] for k in cells]
-        r0 = r0 if r0 is not None else min(rows)
-        c0 = c0 if c0 is not None else min(cols)
-        r1 = r1 if r1 is not None else max(rows)
-        c1 = c1 if c1 is not None else max(cols)
+        nr, nc = max(rows, default=0), max(cols, default=0)
+        if cellrange:
+            r0, c0, r1, c1 = _cellrange(cellrange)
+            if r1 is None:
+                r1, c1 = nr, nc
+            if not (1 <= r0 <= r1 <= nr and 1 <= c0 <= c1 <= nc):
+                raise PanelImportError(f"cellrange({cellrange}) invalid", 198)
+        else:
+            r0, c0, r1, c1 = min(rows), min(cols), nr, nc
         G = [[cells.get((r, c), "") for c in range(c0, c1 + 1)]
              for r in range(r0, r1 + 1)]
         return G, [_letters(c) for c in range(c0, c1 + 1)]
