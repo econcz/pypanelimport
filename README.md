@@ -23,7 +23,9 @@ Version 2.0.2 is the Python port of Stata's [`xtimportu`](https://github.com/eco
   [11. Messy Values](#11-titles-notes-and-messy-values),
   [12. Positional Periods and `preformat`](#12-positional-periods-tfrequency-and-preformat),
   [13. Daily Exchange Rates as Monthly Data](#13-daily-exchange-rates-as-monthly-data),
-  [14. Errors and Unknown Period Labels](#14-errors-and-unknown-period-labels)
+  [14. Errors and Unknown Period Labels](#14-errors-and-unknown-period-labels),
+  [15. Reported Totals](#15-reported-totals-and-daily-observations),
+  [16. Excel Ranges](#16-checking-an-excel-range)
 - [User Reference](#user-reference): [`panelimport()`](#the-function-panelimport), [the result](#the-result), [the stored results](#the-stored-results-dfattrspanelimport), [`PanelImportError`](#the-exception-panelimporterror)
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting): [Notes](#notes), [Errors](#errors-panelimporterror)
 - [Correspondence with Stata, R, Julia and MATLAB](#correspondence-with-stata-r-julia-and-matlab)
@@ -46,7 +48,7 @@ The files of the examples are in the folder `tests/data` of the repository, whic
 ```bash
 git clone https://github.com/econcz/pypanelimport
 cd pypanelimport
-pip install .
+python -m pip install . pytest
 python -m pytest            # the tests, the reference cases and the docstring examples
 ```
 
@@ -119,6 +121,13 @@ Every call prints a summary line, e.g. `(wide table, header in row 2: 2 unit(s),
 ## Examples
 
 Examples 1–6 are those of the help file of Stata's `xtimportu`; their files, created by the Stata code of the help, are in `tests/data/examples`. Examples 7–14 use files of the reference run in `tests/data/cases/in` (downloads of Eurostat, FRED and the Czech National Bank, and synthetic tables). Run them from the root folder of the repository (see [Installation](#installation)). The outputs below are those of pypanelimport 2.0.2 with pandas 3.1 (the display of data frames may differ slightly with other versions of pandas); Stata gives the same tables and summary lines, and the Stata commands of the reference cases are shown under the examples.
+
+Run this import once before choosing a numbered example. Only Example 6
+writes an output file; use a temporary directory for the Stata export.
+
+```python
+from panelimport import PanelImportError, panelimport
+```
 
 ### 1. A Wide Excel Sheet, One Column per Year
 
@@ -276,7 +285,11 @@ df = panelimport("tests/data/examples/weo.xls", regex="CZE|SVK", encode="Czechia
                  panel="iso", series="weosubjectcode", quiet=True)
 df
 df.attrs["panelimport"]
-df.to_stata("weo.dta", write_index=False)          # Stata's saving(weo.dta)
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as folder:
+    df.to_stata(Path(folder) / "weo.dta", write_index=False)
 ```
 
 ```text
@@ -543,6 +556,68 @@ panelimport("tests/data/cases/in/syn2/czmon.csv", preformat=lambda g: g.replace(
 
 Stata (reference cases `imf_xml` and `e_czmon`): the same errors, r(610) and r(459).
 
+### 15. Reported Totals and Daily Observations
+
+Store X reports both daily sales and an annual total. Store Y reports
+only daily sales. Simply summing the rows for X would count its sales
+twice. Ask for annual observations and specify a sum for the stores
+that need one.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as folder:
+    f = Path(folder) / "sales.csv"
+    f.write_text("id,obs,sales\nX,2024-02-28,2\nX,2024-02-29,3\nX,2024,5\n"
+                 "Y,2024-02-28,4\nY,2024-02-29,7\n", encoding="utf-8")
+    df = panelimport(str(f), timevar="obs", tfrequency="Y", aggregate="sum")
+
+assert not df.duplicated(["unit", "year"]).any()
+assert df["sales"].tolist() == [5, 11]
+assert df.attrs["panelimport"]["duplicates"] == 1
+print(df)
+```
+
+```text
+  unit  year  sales
+0    X  2024    5.0
+1    Y  2024   11.0
+```
+
+X's reported total takes precedence. Y's two daily rows become one
+annual observation, so `duplicates` counts one extra row. The importer
+makes the choice separately for each unit and period. For a stock rather
+than a flow, check the order of the rows and consider `aggregate="last"`.
+
+### 16. Checking an Excel Range
+
+Take the first two firms and the first two years from the Grunfeld
+workbook. Include the header and the firm identifier in the selection.
+
+```python
+df = panelimport("tests/data/examples/grunfeld.xlsx",
+                 cellrange="A1:C3", generate="invest")
+m = df.attrs["panelimport"]
+assert (m["header"], m["N_g"], m["T"], len(df)) == (1, 2, 2, 4)
+print(df[["year", "invest"]].to_string(index=False, float_format="{:.1f}".format))
+```
+
+```text
+ year  invest
+ 1935   317.6
+ 1936   391.8
+ 1935   209.9
+ 1936   355.3
+```
+
+For a table occupying `D5:F8`, `:F8` starts at D5. The first header row
+then refers to worksheet row 5. Column letters remain D through F even
+when the selection starts at D. Formatting alone does not extend the
+populated rectangle. Starting at A1 gives code 198. Selecting only the
+header gives 2000. A populated time column without recognized periods
+gives 459; check the range before changing the date mask.
+
 ## User Reference
 
 The docstring of `panelimport()` (`help(panelimport.panelimport)`) describes its arguments and result; this section describes them in full. The method is described in [How pypanelimport Works](#how-pypanelimport-works).
@@ -685,7 +760,7 @@ the stored results, see below.
 | `N` | `r(N)` | number of observations (rows of the result) |
 | `N_g` | `r(N_g)` | number of units |
 | `T` | `r(T)` | number of periods (in a wide table, those of the header, including periods whose observations `noempty` dropped; see [Example 7](#7-a-eurostat-tsv-file)) |
-| `header` | `r(header)` | row of the header in the file, without the empty rows (0 if none) |
+| `header` | `r(header)` | header row in the selected grid (0 if absent); skip empty lines in delimited text and count an Excel range from the first selected row |
 | `nonnumeric` | `r(nonnumeric)` | number of non-numeric cells set to missing |
 | `duplicates` | `r(duplicates)` | number of repeated rows left out or combined |
 | `first`, `last` | `r(first)`, `r(last)` | first and last period of the observations, in Stata's display (*"2019"*, *"2020h1"*, *"1947q1"*, *"2023m1"*, *"2020w5"*, *"01jan2020"*) |

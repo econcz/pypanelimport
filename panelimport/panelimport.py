@@ -1082,6 +1082,28 @@ def panelimport(file, type="auto", panel=None, keep=None, series=None,
     5  Czechia 2020-07-01    NaN
     >>> df.attrs["panelimport"]["delimiter"], df.attrs["labels"]["unit"]
     (';', 'Country')
+
+    Check the key and distinguish a missing value from a missing row.
+    By default all six rows remain. ``noempty`` drops the last quarter
+    for Czechia because it has no value.
+
+    >>> df.duplicated(["unit", "quarter"]).sum().item()
+    0
+    >>> len(df), int(df["value"].isna().sum())
+    (6, 1)
+    >>> len(panelimport(f, dpcomma=True, noempty=True, quiet=True))
+    5
+
+    A reported total takes precedence over daily sales for the same
+    store and year. Only store Y needs aggregation.
+
+    >>> with open(f, "w", encoding="utf-8") as h:
+    ...     h.writelines(["id,obs,sales\\n", "X,2024-02-28,2\\n",
+    ...                   "X,2024-02-29,3\\n", "X,2024,5\\n",
+    ...                   "Y,2024-02-28,4\\n", "Y,2024-02-29,7\\n"])
+    >>> d = panelimport(f, timevar="obs", tfrequency="Y", aggregate="sum", quiet=True)
+    >>> d["sales"].tolist(), d.attrs["panelimport"]["duplicates"]
+    ([5.0, 11.0], 1)
     """
     if aggregate is not None:
         aggregate = str(aggregate).strip().lower() or None
